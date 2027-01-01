@@ -10,6 +10,11 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+if(WIN32)
+    # Static CRT (/MT) for all targets so users on Windows 7-11 don't need VC++ Redistributable.
+    set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+endif()
+
 # Portable core library (URL policy, share JSON parser, SHA-256 offline cache).
 add_library(hnknta2_core STATIC
     src/url_policy.cpp
@@ -36,9 +41,6 @@ if(BUILD_TESTING)
 endif()
 
 if(WIN32)
-    # Static CRT (/MT) so users on Windows 7/8/8.1/10/11 don't need VC++ Redistributable.
-    set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
-
     set(WEBVIEW2_SDK_DIR "" CACHE PATH "Path to extracted Microsoft.Web.WebView2 1.0.1518.46 NuGet package")
     if(NOT WEBVIEW2_SDK_DIR)
         message(FATAL_ERROR "Set -DWEBVIEW2_SDK_DIR=<path> pointing to Microsoft.Web.WebView2 1.0.1518.46")
