@@ -135,7 +135,8 @@ void TestParseShareMessageJson() {
     EXPECT(!hnknta2::ParseShareMessageJson(R"({"type":"share","title":"","text":"","url":""})").has_value());
     EXPECT(!hnknta2::ParseShareMessageJson(R"({"type":"share","title":"a"} trailing)").has_value());
     EXPECT(!hnknta2::ParseShareMessageJson(R"({"type":"share","title":"unterminated)").has_value());
-    EXPECT(!hnknta2::ParseShareMessageJson(R"({"type":"share","title":"\uD800"})").has_value());
+    const char* loneSurrogateJson = R"({"type":"share","title":"\uD800"})";
+    EXPECT(!hnknta2::ParseShareMessageJson(loneSurrogateJson).has_value());
 
     // Oversized title must be rejected.
     std::string hugeTitle(hnknta2::kMaxShareTitleBytes + 1, 'a');
